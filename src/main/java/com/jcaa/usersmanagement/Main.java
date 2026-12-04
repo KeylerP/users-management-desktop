@@ -14,13 +14,14 @@ import org.slf4j.LoggerFactory;
 
 public final class Main {
 
-    private static final Logger log = LoggerFactory.getLogger(Main.class);
+    private static final Logger log =
+            LoggerFactory.getLogger(Main.class);
 
     public static void main(final String[] args) {
 
         log.info("Starting Management System...");
 
-        final DependencyContainer container = new DependencyContainer();
+        DependencyContainer container = null;
 
         try (final Scanner scanner = new Scanner(System.in)) {
 
@@ -37,41 +38,68 @@ public final class Main {
                 System.out.println("0. Salir");
                 System.out.print("Seleccione una opcion: ");
 
-                final String option = scanner.nextLine().trim();
+                String option = scanner.nextLine().trim();
 
-                switch (option) {
+                if ("0".equals(option)) {
+                    System.out.println("Hasta pronto.");
+                    running = false;
+                    continue;
+                }
 
-                    case "1" -> {
+                if (!option.matches("[123]")) {
+                    System.out.println("Opcion no valida.");
+                    continue;
+                }
 
-                        new UserManagementCli(
+                if (container == null) {
+                    try {
+
+                        container = new DependencyContainer();
+
+                    } catch (RuntimeException e) {
+
+                        System.out.println(
+                            "\nERROR: No se pudo iniciar el sistema.");
+
+                        System.out.println(
+                            "Verifique la conexion y la configuracion.");
+
+                        System.out.println(
+                            "Puede volver a intentarlo desde el menu.");
+
+                        continue;
+                    }
+                }
+
+                try {
+
+                    switch (option) {
+
+                        case "1" -> new UserManagementCli(
                                 container.userController(),
-                                new ConsoleIO(scanner, System.out)).start();
-                    }
+                                new ConsoleIO(scanner, System.out)
+                        ).start();
 
-                    case "2" -> {
-
-                        new SoldierManagementCli(
+                        case "2" -> new SoldierManagementCli(
                                 container.soldierController(),
-                                scanner).start();
-                    }
+                                scanner
+                        ).start();
 
-                    case "3" -> {
-
-                        new MilitaryQueryCli(
+                        case "3" -> new MilitaryQueryCli(
                                 container.militaryQueryUseCase(),
                                 container.reportExportService(),
                                 container.reportNotificationService(),
-                                scanner).start();
+                                scanner
+                        ).start();
                     }
 
-                    case "0" -> {
+                } catch (RuntimeException e) {
 
-                        System.out.println("Hasta pronto.");
-                        running = false;
-                    }
+                    System.out.println(
+                        "No se pudo completar la operacion.");
 
-                    default ->
-                        System.out.println("Opcion no valida.");
+                    System.out.println(
+                        "Regresando al menu principal.");
                 }
             }
         }
