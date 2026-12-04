@@ -1,3 +1,21 @@
-# users-menagement-desktop-hezagonal-ddd
-Ejemplo de una aplicación Desktop que hace CRUDL y control de acceso de Usuarios, escrita en Java,  arquitectura Hexagonal y enfoque DDD, usando buenas practicas y Clean code
-Este es un ejemplo de Proyecto Java con hexagonal para los alumnos de UdeC
+
+## 15. Diagramas de base de datos
+
+### Diagrama entidad-relación (DER)
+
+Representa las entidades del sistema de servicio militar,
+sus relaciones y cardinalidades.
+
+![Diagrama entidad-relación](docs/DER.png)
+
+[Descargar archivo editable DER](docs/DER.drawio)
+
+### Modelo relacional (MR)
+
+Representa la estructura de las siete tablas implementadas,
+incluyendo atributos, tipos de datos, claves primarias,
+claves foráneas y restricciones de integridad.
+
+![Modelo relacional](docs/Modelo_Relacional.png)
+
+[Descargar archivo editable del modelo relacional](docs/Modelo_Relacional.drawio)
