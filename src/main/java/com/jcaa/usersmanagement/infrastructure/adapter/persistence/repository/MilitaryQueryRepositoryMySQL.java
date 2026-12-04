@@ -11,17 +11,24 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public final class MilitaryQueryRepositoryMySQL
         implements MilitaryQueryRepositoryPort {
 
-    private final Connection connection;
+    private final Supplier<Connection> connectionSupplier;
 
-    public MilitaryQueryRepositoryMySQL(Connection connection) {
-        this.connection = connection;
+    public MilitaryQueryRepositoryMySQL(
+            Supplier<Connection> connectionSupplier) {
+
+        this.connectionSupplier = connectionSupplier;
     }
 
+    // ==========================================
     // CONSULTA CEA N. 1
+    // LISTADO DE BATALLONES
+    // ==========================================
+
     @Override
     public QueryResult listBattalions() {
 
@@ -37,7 +44,11 @@ public final class MilitaryQueryRepositoryMySQL
         return execute("Listado de batallones", sql);
     }
 
+    // ==========================================
     // CONSULTA CEA N. 2
+    // INFORMACION DE UN SOLDADO
+    // ==========================================
+
     @Override
     public QueryResult findSoldier(String soldierId) {
 
@@ -71,7 +82,11 @@ public final class MilitaryQueryRepositoryMySQL
         );
     }
 
+    // ==========================================
     // CONSULTA CEA N. 4
+    // SOLDADOS DE LA FUERZA AEREA
+    // ==========================================
+
     @Override
     public QueryResult findAirForceSoldiers(String unitCode) {
 
@@ -110,7 +125,11 @@ public final class MilitaryQueryRepositoryMySQL
         );
     }
 
+    // ==========================================
     // CONSULTA CEA N. 5
+    // ENTRENAMIENTOS DEL ULTIMO MES
+    // ==========================================
+
     @Override
     public QueryResult listLastMonthTraining() {
 
@@ -141,7 +160,11 @@ public final class MilitaryQueryRepositoryMySQL
         );
     }
 
+    // ==========================================
     // CONSULTA CEA N. 10
+    // ESTADISTICAS DE INFANTERIA
+    // ==========================================
+
     @Override
     public QueryResult infantryStatistics() {
 
@@ -179,7 +202,31 @@ public final class MilitaryQueryRepositoryMySQL
         );
     }
 
+    // ==========================================
+    // APERTURA DE CONEXION
+    // ==========================================
+
+    private Connection openConnection() {
+
+        try {
+
+            return connectionSupplier.get();
+
+        } catch (RuntimeException e) {
+
+            throw new IllegalStateException(
+                    "No se pudo conectar con la base de datos. "
+                    + "Verifique su conexion a Internet "
+                    + "y vuelva a intentarlo.",
+                    e
+            );
+        }
+    }
+
+    // ==========================================
     // METODO GENERAL PARA EJECUTAR CONSULTAS
+    // ==========================================
+
     private QueryResult execute(
             String queryName,
             String sql,
@@ -188,10 +235,12 @@ public final class MilitaryQueryRepositoryMySQL
         List<String> columns = new ArrayList<>();
         List<List<Object>> rows = new ArrayList<>();
 
-        try (PreparedStatement statement =
+        try (Connection connection = openConnection();
+             PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
             for (int i = 0; i < parameters.length; i++) {
+
                 statement.setObject(i + 1, parameters[i]);
             }
 
@@ -203,6 +252,7 @@ public final class MilitaryQueryRepositoryMySQL
                 int columnCount = metadata.getColumnCount();
 
                 for (int i = 1; i <= columnCount; i++) {
+
                     columns.add(metadata.getColumnLabel(i));
                 }
 
@@ -215,6 +265,7 @@ public final class MilitaryQueryRepositoryMySQL
                         Object value = result.getObject(i);
 
                         if (value instanceof java.sql.Date date) {
+
                             value = date.toLocalDate().toString();
                         }
 
@@ -225,13 +276,18 @@ public final class MilitaryQueryRepositoryMySQL
                 }
             }
 
-            return new QueryResult(queryName, columns, rows);
+            return new QueryResult(
+                    queryName,
+                    columns,
+                    rows
+            );
 
         } catch (SQLException e) {
 
             throw new IllegalStateException(
                     "No se pudo ejecutar la consulta. "
-                    + "Verifique la conexion y la base de datos.",
+                    + "Verifique la conexion y la base de datos. "
+                    + "Puede volver a intentarlo.",
                     e
             );
         }

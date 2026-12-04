@@ -128,7 +128,8 @@ public final class DependencyContainer {
 
                 // CONFIGURACION DE CONSULTAS DEL CEA
 
-                final MilitaryQueryRepositoryMySQL militaryRepository = new MilitaryQueryRepositoryMySQL(connection);
+                final MilitaryQueryRepositoryMySQL militaryRepository = new MilitaryQueryRepositoryMySQL(
+                                () -> buildDatabaseConnection(properties));
 
                 this.militaryQueryUseCase = new MilitaryQueryService(militaryRepository);
 
